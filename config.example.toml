@@ -1,0 +1,68 @@
+# AREIS v5 configuration.
+# Copy this file to config.toml (scripts\setup.ps1 does it for you) and edit.
+# config.toml is git-ignored, so API keys put there stay out of version control.
+
+[local_llm]
+# Path to llama-server.exe from the llama.cpp Windows CUDA release.
+llama_server_path = "C:/llama.cpp/llama-server.exe"
+# Path to the GGUF. Must be the *Instruct* model, not the base model.
+model_path = "C:/models/Qwen2.5-7B-Instruct-Q4_K_M.gguf"
+# Where llama-server listens. The agent talks to its OpenAI-compatible API.
+base_url = "http://127.0.0.1:8080/v1"
+# Layers to put on the GPU (Qwen2.5-7B has 28). 99 = all of them.
+# With ~2 GB of VRAM already used by desktop apps, all 28 will NOT fit in 6 GB.
+# Start at 20; raise it if you have VRAM left over, lower it if you get out-of-memory.
+gpu_layers = 20
+# Context window in tokens. 4096 is plenty for Phase 1 and keeps the KV cache small.
+ctx_size = 4096
+# Extra raw flags passed to llama-server, e.g. ["--threads", "6"].
+extra_args = []
+temperature = 0.2
+max_tokens = 256
+timeout_s = 120
+
+[gemini]
+# Free key: https://aistudio.google.com/apikey  (or set the GEMINI_API_KEY environment variable).
+# Free tier: limited requests per minute/day, and Google may use free-tier prompts to improve its products.
+api_key = ""
+# Measured on this key (Dec 2026): flash-lite answers in ~3 s with working tool calls; the full
+# Flash models spent 45-120 s+ "thinking" on the free tier, so every request fell back to local.
+model = "gemini-3.5-flash-lite"
+# Thinking effort for models that think: "low" | "medium" | "high", or "" for the model default.
+thinking = ""
+base_url = "https://generativelanguage.googleapis.com/v1beta"
+temperature = 0.3
+max_tokens = 2048
+# If Gemini hasn't answered by then, AREIS answers locally instead (and retries Gemini later).
+timeout_s = 20
+
+[router]
+# auto | local | cloud  (the app's top-bar switch changes it for the current session)
+mode = "auto"
+# Requests longer than this many words go to Gemini (see areis/router.py for all rules).
+long_request_words = 15
+
+[voice]
+# Enter on an empty prompt = push-to-talk. Typing still works when this is on.
+input_enabled = true
+# Whisper runs on the CPU so it doesn't fight the LLM for VRAM.
+whisper_model = "base.en"
+whisper_device = "cpu"
+whisper_compute_type = "int8"
+# Microphone device index (see `python -m areis.doctor`), or -1 for the system default.
+mic_device = -1
+
+# Speak replies out loud through Windows text-to-speech.
+tts_enabled = true
+tts_rate = 185
+
+[agent]
+# How many past user/assistant exchanges the model sees.
+history_turns = 4
+# Below this confidence (0-1) the agent asks a clarifying question instead of acting.
+confidence_threshold = 0.6
+[memory]
+# Phase 3: action log, your corrections and the skills compiled from them (SQLite).
+enabled = true
+# Relative paths are inside the project folder. Delete the file to make AREIS forget everything.
+db_path = "data/areis.db"

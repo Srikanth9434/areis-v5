@@ -1,0 +1,13 @@
+# Core (text mode)
+requests>=2.31
+
+# Voice input: push-to-talk recording + local Whisper transcription (CPU)
+sounddevice>=0.4.6
+numpy>=1.26
+faster-whisper>=1.0.3
+
+# Voice output: Windows SAPI text-to-speech
+pyttsx3>=2.90
+
+# Desktop app window (uses the Edge WebView2 runtime built into Windows 10/11)
+pywebview>=5.0
